@@ -8,9 +8,9 @@ import type {
   Scan,
 } from "./types";
 
-// Base URL comes from an env var at build time -- never hardcoded, so the
-// same build can point at different backends via VITE_API_BASE_URL.
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+import { apiBase } from "./apiBase";
+
+export const BASE_URL = apiBase(import.meta.env.VITE_API_BASE_URL, window.location.origin);
 
 export class ApiError extends Error {
   status: number;
@@ -24,6 +24,7 @@ export class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  if (!BASE_URL) throw new Error("Dashboard API not configured");
   const resp = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
