@@ -37,6 +37,8 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    env:
+      CORS_ORIGINS: https://dashboard.example,http://localhost:5173
   python-audit:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -76,6 +78,8 @@ jobs:
     - name: Lint TypeScript
       run: |
         npx --yes @biomejs/biome@1.9.4 lint --only=correctness/noUnreachable src
+    - name: Validate hosted and local URL selection
+      run: node --experimental-strip-types tests/apiBase.mjs
     defaults:
       run:
         working-directory: frontend
@@ -92,7 +96,7 @@ jobs:
         package-manager-cache: false
     - name: Audit lockfile
       run: |
-        npm audit --audit-level=high
+        npm audit --audit-level=moderate
     defaults:
       run:
         working-directory: frontend
